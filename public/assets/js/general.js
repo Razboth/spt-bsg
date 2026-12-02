@@ -109,6 +109,19 @@ $(document).on("click", "#btnSubmitForm", function (e) {
     let btnSubmit = this;
     let form = $(this).closest("form");
     if (!form.length) return;
+
+    // Multipart hanya bila benar-benar ada file yang dipilih. Tanpa file, boundary +
+    // header per field menggelembungkan body ~4x tanpa guna, dan WAF menolaknya.
+    let hasFile = form
+        .find('input[type="file"]')
+        .toArray()
+        .some(function (input) {
+            return input.files && input.files.length > 0;
+        });
+    if (!hasFile && form.attr("enctype") === "multipart/form-data") {
+        form.attr("enctype", "application/x-www-form-urlencoded");
+    }
+
     btnSubmit.setAttribute("data-kt-indicator", "on");
     btnSubmit.disabled = true;
     form.submit();
@@ -157,8 +170,7 @@ $("#modal-form").on("click", "#btnSubmit", function () {
         success: function (result) {
             if (result.errors) {
                 $.each(result.errors, function (key, value) {
-                    $("<p>" + value + "</p>").appendTo("#" + key + "-error");
-                    $("#" + key + "-error").css("display", "block");
+                    $("#" + key + "-error").empty().append("<p>" + value + "</p>").css("display", "block");
                     $("#" + key).addClass("is-invalid");
                 });
                 btnSubmit.removeAttribute("data-kt-indicator");
@@ -194,6 +206,30 @@ $("#modal-form").on("click", "#btnSubmit", function () {
                     });
                 }
             }
+        },
+        error: function (xhr) {
+            // Tanpa handler ini tombol tetap "Please wait..." selamanya saat server balas non-2xx.
+            btnSubmit.removeAttribute("data-kt-indicator");
+            btnSubmit.disabled = false;
+
+            let errors = xhr.responseJSON && xhr.responseJSON.errors;
+            if (xhr.status === 422 && errors) {
+                $.each(errors, function (key, value) {
+                    $("#" + key + "-error").empty().append("<p>" + value + "</p>").css("display", "block");
+                    $("#" + key).addClass("is-invalid");
+                });
+                return;
+            }
+
+            Swal.fire({
+                text: "Terjadi kesalahan pada server. Silakan coba lagi.",
+                icon: "error",
+                buttonsStyling: false,
+                confirmButtonText: "Ok",
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                },
+            });
         },
     });
 });

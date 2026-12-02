@@ -5,6 +5,7 @@ namespace App\Http\Requests\Setting;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserRequest extends FormRequest
@@ -28,9 +29,20 @@ class UserRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255',
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('app_users', 'email')->ignore($this->route('user')),
+            ],
             'password' => 'sometimes|string|min:8|confirmed',
-            'username' => 'required|string',
+            'username' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('app_users', 'username')->ignore($this->route('user')),
+            ],
             'role_id' => 'required',
             'photo' => 'mimes:jpeg,jpg,png|max:2048',
         ];
@@ -47,6 +59,8 @@ class UserRequest extends FormRequest
             'password.min' => 'Password minimal 8 karakter',
             'password.confirmed' => 'Password tidak sama',
             'username.required' => 'Username harus diisi',
+            'username.max' => 'Username maksimal 50 karakter',
+            'username.unique' => 'Username sudah terdaftar',
             'role_id.required' => 'Role harus diisi',
             'photo.mimes' => 'Format file harus jpeg,jpg,png',
             'photo.max' => 'Ukuran file maksimal 2MB',
