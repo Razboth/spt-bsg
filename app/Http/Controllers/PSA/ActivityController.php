@@ -115,13 +115,11 @@ class ActivityController extends Controller
                 ->pluck('name', 'id')
                 ->toArray();
         }
-        $agents = $this->agentService->getAgent()
+        $agents = $this->agentOptions($this->agentService->getAgent()
             ->when(\Auth::user()->role->name == 'Manager', function (Builder $query) {
 //                $query->where('leader_id', \Auth::user()->model_id)->orWhere('id', \Auth::user()->model_id);
                 $query->where('unit_id', \Auth::user()->model_id)->orWhere('id', \Auth::user()->employee()?->unit_id);
-            })
-            ->pluck('name', 'id')
-            ->toArray();
+            }));
         return view(Str::replace('/', '.', $this->menu_path()) . '.form', [
             'lastNumber' => $this->activityService->getLastNumber(),
             'types' => $this->typeService->getTypeForArray(),
@@ -166,7 +164,7 @@ class ActivityController extends Controller
             'activity' => $activity,
             'details' => $details,
             'types' => $this->typeService->getTypeForArray(),
-            'agents' => $this->agentService->getAgentForArray(),
+            'agents' => $this->agentOptions($this->agentService->getAgent()),
             'customers' => $this->customerService->getCustomerForArray(),
             'products' => $this->productService->getProductForArray(),
         ]);
@@ -355,5 +353,17 @@ class ActivityController extends Controller
         return $this->agentService->getAgent(isSalesOnly: true)
             ->whereIn('position_id', $arrPositions)
             ->get();
+    }
+
+    /**
+     * Build agent dropdown options labelled "NIP - Name".
+     */
+    private function agentOptions(Builder $query): array
+    {
+        return $query->get(['id', 'name', 'employee_number'])
+            ->mapWithKeys(fn ($agent) => [
+                $agent->id => $agent->employee_number ? $agent->employee_number . ' - ' . $agent->name : $agent->name,
+            ])
+            ->toArray();
     }
 }

@@ -57,7 +57,7 @@ class AgentSalesTargetController extends Controller
     {
         $periods = $this->targetPeriodService->getTargetPeriodForArray();
 
-        $agents = $this->agentService->getAgent(isSalesOnly: true)
+        $agents = $this->agentService->getSalesAndManagers()
             ->when(Auth::user()->role->name == 'Manager' || Auth::user()->role->name == 'Pemimpin Cabang', function ($query) {
                 $query->where('unit_id', \Auth::user()->employee()?->unit_id);
             })

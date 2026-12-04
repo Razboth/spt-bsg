@@ -48,6 +48,9 @@ class Agent extends Model
 
     const FILE_PATH = 'uploads/agents/';
 
+    /** Rank code (master PMPT) for managers and assistant managers. */
+    const MANAGER_RANK_CODE = 'PMPT001';
+
     const ACTIVITY_TYPES = [
         'a' => 'Semua',
         'f' => 'Funding',

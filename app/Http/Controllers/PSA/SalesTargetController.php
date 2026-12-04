@@ -138,7 +138,10 @@ class SalesTargetController extends Controller
             'unit' => $this->appMasterDataService->getMasterById($unitId),
             'period' => $this->targetPeriodService->getTargetPeriodById($periodId),
             'product' => $this->type == '1' ? $this->productService->getProductById($productId) : $this->typeService->getTypeById($productId),
-            'target' => $target
+            'target' => $target,
+            'managers' => $this->targetUnitService->getEligibleManagers($unitId, $productId, $this->type)->load('position'),
+            'sales' => $this->targetUnitService->getEligibleSales($unitId, $productId, $this->type)->load('position'),
+            'managerSharePercent' => TargetUnitService::MANAGER_SHARE_PERCENT,
         ]);
     }
 
@@ -150,6 +153,14 @@ class SalesTargetController extends Controller
      */
     public function store(TargetUnitRequest $request)
     {
+        if ($this->targetUnitService->getEligibleSales($request->unit_id, $request->product_id, $request->type)->isEmpty()) {
+            return response()->json([
+                'errors' => ['total' => [$request->type == '1'
+                    ? 'Tidak ada sales aktif di cabang ini yang jabatannya memiliki produk ini, target tidak bisa disimpan'
+                    : 'Tidak ada sales aktif di cabang ini, target tidak bisa disimpan']],
+            ]);
+        }
+
         return submitDataHelper(function () use ($request) {
             $this->targetUnitService->save($request);
         }, true, 'index', ['filterUnit' => $request->get('unit_id'), 'filterPeriod' => $request->get('period_id'), 'filterProduct' => $request->get('product_id')]);

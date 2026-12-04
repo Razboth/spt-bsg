@@ -10,6 +10,7 @@ use App\Models\PSA\Product;
 use App\Repositories\PSA\AgentRepository;
 use App\Models\PSA\Agent;
 use App\Repositories\PSA\CustomerRepository;
+use App\Models\Setting\AppMasterData;
 use App\Services\Setting\AppParameterService;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +47,24 @@ class AgentService extends Controller
         }
 
         return $query;
+    }
+
+    public function getManagerRankId(): ?string
+    {
+        return AppMasterData::where('app_master_category_code', 'PMPT')
+            ->where('code', Agent::MANAGER_RANK_CODE)
+            ->value('id');
+    }
+
+    /**
+     * Agents who receive a share of the branch target: sales, managers and assistant managers.
+     */
+    public function getSalesAndManagers(): Builder
+    {
+        return $this->getAgent()->whereIn('rank_id', array_filter([
+            $this->appParameterService->getParameterByCode('PS')->value,
+            $this->getManagerRankId(),
+        ]));
     }
 
     public function getAgentById(?string $id): ?Agent
