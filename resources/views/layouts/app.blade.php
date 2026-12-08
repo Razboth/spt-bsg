@@ -137,6 +137,7 @@
 <script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
 <script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
 <script src="{{ asset('assets/js/general.js') }}?v={{ filemtime(public_path('assets/js/general.js')) }}"></script>
+<script src="{{ asset('assets/js/paste-import.js') }}?v={{ filemtime(public_path('assets/js/paste-import.js')) }}"></script>
 <!--end::Global Javascript Bundle-->
 <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 <!--begin::DataTables global error handler-->

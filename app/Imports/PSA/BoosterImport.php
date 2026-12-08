@@ -28,7 +28,7 @@ class BoosterImport implements ToModel, WithEvents
     public function __construct()
     {
         $today = now()->format('Y-m-d');
-        $this->logname = "psychotest-import-$today.log";
+        $this->logname = "booster-import-$today.log";
         $this->agentService = new AgentService();
         $this->productService = new ProductService();
         $this->agentBoosterService = new AgentBoosterService();

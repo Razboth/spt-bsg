@@ -29,7 +29,7 @@ class SalesRatioImport implements ToModel, WithEvents
     public function __construct()
     {
         $today = now()->format('Y-m-d');
-        $this->logname = "customer-import-$today.log";
+        $this->logname = "sales-ratio-import-$today.log";
         $this->customerService = new CustomerService();
         $this->productService = new ProductService();
         $this->agentService = new AgentService();

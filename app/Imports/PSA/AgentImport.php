@@ -27,7 +27,7 @@ class AgentImport implements ToModel, WithEvents
     public function __construct()
     {
         $today = now()->format('Y-m-d');
-        $this->logname = "customer-import-$today.log";
+        $this->logname = "agent-import-$today.log";
         $this->agentService = new AgentService();
         $this->appMasterDataService = new AppMasterDataService();
 
@@ -137,8 +137,8 @@ class AgentImport implements ToModel, WithEvents
                     'address' => $address,
                     'position_id' => $this->positions[trim(strtolower($position))],
                     'type_id' => $this->employeeTypes[trim(strtolower($employeeType))],
-                    'unit_id' => $this->units[trim(strtolower($unit))],
-                    'leader_id' => $this->leaders[trim(strtolower($leader))],
+                    'unit_id' => $this->units[trim(strtolower($unit))] ?? null,
+                    'leader_id' => $this->leaders[trim(strtolower($leader))] ?? null,
                     'join_date' => setDate($startDate),
                     'leave_date' => setDate($endDate),
                     'status_id' => $this->statuses[trim(strtolower($status))],

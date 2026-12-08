@@ -11,6 +11,7 @@ use App\Http\Controllers\PSA\ChangeCustomerController;
 use App\Http\Controllers\PSA\CustomerController;
 use App\Http\Controllers\PSA\DashboardController;
 use App\Http\Controllers\PSA\NplSettingController;
+use App\Http\Controllers\PSA\PasteImportController;
 use App\Http\Controllers\PSA\PerformanceController;
 use App\Http\Controllers\PSA\PipelineController;
 use App\Http\Controllers\PSA\ProductController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\PSA\SettingPositionProductController;
 use App\Http\Controllers\PSA\SptScoreController;
 use App\Http\Controllers\PSA\TargetPeriodController;
 use App\Http\Controllers\PSA\TypeController;
+use App\Support\Import\PasteImportConfig;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['menu.access', 'employee.data'])->name('psa.')->group(function () {
@@ -216,4 +218,12 @@ Route::middleware(['menu.access', 'employee.data'])->name('psa.')->group(functio
 
     Route::get('/psa/sales-daily-average', [SalesDailyAverageController::class, 'index'])->name('sales-daily-average.index');
     Route::match(['GET', 'POST'], '/psa/sales-daily-average/data/{settingId}', [SalesDailyAverageController::class, 'data'])->name('sales-daily-average.data');
+
+    // Import lewat copy-paste dari Excel. Satu endpoint untuk semua menu yang terdaftar
+    // di PasteImportConfig; nama menu dibawa lewat defaults(), bukan dari input user.
+    foreach (array_keys(PasteImportConfig::all()) as $pasteMenu) {
+        Route::post('/' . $pasteMenu . '/paste-import', [PasteImportController::class, 'store'])
+            ->defaults('menu', $pasteMenu)
+            ->name(str_replace('psa/', '', $pasteMenu) . '.paste-import');
+    }
 });
