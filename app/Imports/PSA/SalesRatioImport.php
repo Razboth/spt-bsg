@@ -36,6 +36,7 @@ class SalesRatioImport implements ToModel, WithEvents
 
         $this->products = $this->productService->getProduct()
             ->select([DB::raw('lower(name) as name'), 'id'])
+            ->active()
             ->pluck('id', 'name')
             ->toArray();
         $this->customers = $this->customerService->getCustomers()

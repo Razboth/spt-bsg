@@ -67,6 +67,13 @@ class AgentSalesTargetController extends Controller
         $filterAgent  = $request->input('filterAgent') ?? array_key_first($agents);
         $filterPeriod = $request->input('filterPeriod') ?? array_key_first($periods);
 
+        $inputtedProducts = $this->targetAgentService->getTargetAgents()
+            ->where('agent_id', $filterAgent)
+            ->where('target_period_id', $filterPeriod)
+            ->where('type', $this->type)
+            ->pluck('product_id')
+            ->toArray();
+
         $products = $this->type == '1' ? $this->productService->getProduct()
             ->when($filterAgent, function ($query) use ($filterAgent) {
                 $agent            = $this->agentService->getAgentById($filterAgent);
@@ -74,6 +81,7 @@ class AgentSalesTargetController extends Controller
                 $positionBoosters = $this->settingPositionProductService->getBoostersByPosition($agent?->position_id);
                 $query->whereIn('id', array_merge($positionProducts->toArray(), $positionBoosters->toArray()));
             })
+            ->active($inputtedProducts)
             ->orderBy('type', 'desc')
             ->orderBy('name')
             ->pluck('name', 'id')->toArray() : $this->typeService->getTypes()->pluck('name', 'id')->toArray();

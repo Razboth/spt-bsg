@@ -46,7 +46,7 @@ class ApprovalController extends Controller
     {
         $units           = $this->appMasterDataService->getMasterForArray('PMUK');
         $sales           = $this->agentService->getAgentForArray(true);
-        $products        = $this->productService->getProductForArray(type: 'p');
+        $products        = $this->productService->getProductForArray(type: 'p', activeOnly: true);
         $settingProducts = $this->settingPositionProductService->getSettingPositionProducts()
             ->where('type', 'p')
             ->pluck('name', 'id')
@@ -90,6 +90,8 @@ class ApprovalController extends Controller
 
     public function updateApprove(Request $request, Activity $activity)
     {
+        $this->authorizeApproval([$activity], 1);
+
         return submitDataHelper(function () use ($request, $activity) {
             $activity->update([
                 'approved_date'   => $request->approved_date,
@@ -102,6 +104,8 @@ class ApprovalController extends Controller
 
     public function updateApprove2(Request $request, Activity $activity)
     {
+        $this->authorizeApproval([$activity], 2);
+
         return submitDataHelper(function () use ($request, $activity) {
             $activity->update([
                 'approved_2_date'   => $request->approved_date,
@@ -114,6 +118,8 @@ class ApprovalController extends Controller
 
     public function updateApprove3(Request $request, Activity $activity)
     {
+        $this->authorizeApproval([$activity], 3);
+
         return submitDataHelper(function () use ($request, $activity) {
             $activity->update([
                 'approved_3_date'   => $request->approved_date,
@@ -141,6 +147,7 @@ class ApprovalController extends Controller
         ];
 
         $activities = Activity::with('details')->whereIn('id', $ids)->get();
+        $this->authorizeApproval($activities, $type === 1 ? 1 : 2);
 
         foreach ($activities as $activity) {
             $activity->update($values);
@@ -159,6 +166,8 @@ class ApprovalController extends Controller
 
     public function updateDetailApprove(Request $request, ActivityDetail $detail)
     {
+        $this->authorizeApproval([$detail->activity], 1);
+
         return submitDataHelper(function () use ($request, $detail) {
             $detail->update([
                 'approved_date'   => $request->approved_date,
@@ -173,6 +182,8 @@ class ApprovalController extends Controller
 
     public function updateDetailApprove2(Request $request, ActivityDetail $detail)
     {
+        $this->authorizeApproval([$detail->activity], 2);
+
         return submitDataHelper(function () use ($request, $detail) {
             $detail->update([
                 'approved_2_date'   => $request->approved_date,
@@ -188,6 +199,8 @@ class ApprovalController extends Controller
 
     public function updateDetailApprove3(Request $request, ActivityDetail $detail)
     {
+        $this->authorizeApproval([$detail->activity], 3);
+
         return submitDataHelper(function () use ($request, $detail) {
             $detail->update([
                 'approved_3_date'   => $request->approved_date,
@@ -204,6 +217,11 @@ class ApprovalController extends Controller
         $ids  = $request->ids;
         $data = explode(',', $ids);
         $type = $request->get('type');
+
+        $this->authorizeApproval(
+            ActivityDetail::with('activity')->whereIn('id', $data)->get()->pluck('activity'),
+            $type == 1 ? 1 : ($type == 2 ? 2 : 3)
+        );
 
         foreach ($data as $id) {
             $detail = ActivityDetail::find($id);
@@ -230,6 +248,20 @@ class ApprovalController extends Controller
         }
 
         $this->checkTotalApproved($detail, $type);
+    }
+
+    /**
+     * Rejects the whole request before anything is saved when this level of one activity belongs to someone else.
+     */
+    private function authorizeApproval(iterable $activities, int $level): void
+    {
+        foreach ($activities as $activity) {
+            abort_unless(
+                $activity->canBeApprovedBy(\Auth::user(), $level),
+                403,
+                "Appr {$level} aktifitas ini harus dilakukan oleh Atasan {$level} yang dipilih"
+            );
+        }
     }
 
     private function checkTotalApproved($detail, $type)

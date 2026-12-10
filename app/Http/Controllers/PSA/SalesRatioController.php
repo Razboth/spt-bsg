@@ -85,10 +85,17 @@ class SalesRatioController extends Controller
         $agent = $this->agentService->getAgentById($agentId);
         $customer = $this->customerService->getCustomerById($customerId);
         $productSettings = $this->settingPositionProductService->getProductsByPosition($agent?->position_id);
+        $inputtedProducts = $this->salesRatioService->getSalesRatios()
+            ->where('agent_id', $agentId)
+            ->where('customer_id', $customerId)
+            ->where('date', $date)
+            ->pluck('product_id')
+            ->toArray();
         $products = $this->productService->getProduct()
             ->whereIn('id', $productSettings->toArray())
+            ->active($inputtedProducts)
             ->pluck('name', 'id')
-            ->toArray();;
+            ->toArray();
         $salesRatios = $this->salesRatioService->getSalesRatios()
             ->where('agent_id', $agentId)
             ->where('customer_id', $customerId)
@@ -197,6 +204,7 @@ class SalesRatioController extends Controller
         $productSettings = $this->settingPositionProductService->getProductsByPosition($positionId);
         return $this->productService->getProduct()
             ->whereIn('id', $productSettings->toArray())
+            ->active()
             ->get();
     }
 }

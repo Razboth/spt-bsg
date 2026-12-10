@@ -38,6 +38,7 @@ class BoosterImport implements ToModel, WithEvents
         $this->products = $this->productService->getProduct()
             ->select([\DB::raw('lower(name) as name'), 'id'])
             ->where('type', 'b')
+            ->active()
             ->pluck('id', 'name')->toArray();
         $this->customers = $this->customerService->getCustomers()
             ->select([\DB::raw('lower(name) as name'), 'id'])

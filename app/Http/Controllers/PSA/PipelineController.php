@@ -48,15 +48,25 @@ class PipelineController extends Controller
         $positionProducts = $this->settingPositionProductService->getProductsByPosition(\Auth::user()->employee()?->position_id);
         $positionBoosters = $this->settingPositionProductService->getBoostersByPosition(\Auth::user()->employee()?->position_id);
 
+        $filterPeriod = $request->input('filterPeriod') ?? array_key_first($periods);
+        $inputtedProducts = $this->targetAgentService->getTargetAgents()
+            ->where('agent_id', $agentId)
+            ->where('target_period_id', $filterPeriod)
+            ->where('type', '1')
+            ->pluck('product_id')
+            ->toArray();
         $products = $this->productService->getProduct()
             ->whereIn('id', array_merge($positionProducts->toArray(), $positionBoosters->toArray()))
+            ->active($inputtedProducts)
             ->orderBy('type', 'desc')
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();
 
-        $filterPeriod = $request->input('filterPeriod') ?? array_key_first($periods);
-        $filterProduct = $request->input('filterProduct') ?? array_key_first($products);
+        $filterProduct = $request->input('filterProduct');
+        if (! array_key_exists($filterProduct, $products)) {
+            $filterProduct = array_key_first($products);
+        }
         $period = $this->targetPeriodService->getTargetPeriodById($filterPeriod);
         $targetAgent = $this->targetAgentService->getTargetAgents()
             ->where('agent_id', $agentId)

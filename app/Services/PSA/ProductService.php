@@ -37,9 +37,12 @@ class ProductService extends Controller
         return $this->productRepository->getById($id);
     }
 
-    public function getProductForArray($parentId = null, $type = null): array
+    public function getProductForArray($parentId = null, $type = null, bool $activeOnly = false, array $includeIds = []): array
     {
         return $this->getProduct(['id', 'name'])
+            ->when($activeOnly, function ($query) use ($includeIds) {
+                return $query->active($includeIds);
+            })
             ->when($parentId == null, function ($query) {
                 return $query->where('parent_id', null);
             })

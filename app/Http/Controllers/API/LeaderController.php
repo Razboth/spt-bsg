@@ -37,7 +37,7 @@ class LeaderController extends Controller
     {
         try {
             if(\Auth::check()){
-                $products = $this->productService->getProduct()->get();
+                $products = $this->productService->getProduct()->active()->get();
                 return response()->json([
                     'message' => 'Success',
                     'data' => $products

@@ -83,6 +83,10 @@ class ActivityController extends Controller
                     'agent_id' => \Auth::user()->model_id,
                     'customer_id' => $request->get('customer_id'),
                     'product_id' => $request->get('product_id'),
+                    // Optional: older app versions do not send these, the activity then follows the normal flow.
+                    'approver_id' => $request->get('approver_id'),
+                    'approver_2_id' => $request->get('approver_2_id'),
+                    'approver_3_id' => $request->get('approver_3_id'),
                 ];
 
                 $reqActivity = new ActivityRequest($data);
@@ -551,11 +555,30 @@ class ActivityController extends Controller
         }
     }
 
+    private function canApproveDetail(string $id): bool
+    {
+        return ActivityDetail::find($id)?->activity?->canBeApprovedBy(\Auth::user(), 1) ?? true;
+    }
+
+    private function approvalForbidden()
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'Appr 1 aktifitas ini harus dilakukan oleh Atasan 1 yang dipilih',
+        ], 403);
+    }
+
     public function submitBatchApproval(Request $request)
     {
         try {
             if(\Auth::check()){
                 if($request->get('ids') !== null){
+                    foreach ($request->get('ids') as $id) {
+                        if (!$this->canApproveDetail($id)) {
+                            return $this->approvalForbidden();
+                        }
+                    }
+
                     foreach ($request->get('ids') as $id) {
                         $request->merge(['approved_status' => $request->get('approved_status')]);
                         $request->merge(['approved_by' => \Auth::user()->model_id]);
@@ -585,6 +608,10 @@ class ActivityController extends Controller
     {
         try {
             if(\Auth::check()){
+                if (!$this->canApproveDetail($id)) {
+                    return $this->approvalForbidden();
+                }
+
                 $request->merge(['approved_status' => $request->get('approved_status')]);
                 $request->merge(['approved_note' => $request->get('approved_note')]);
                 $request->merge(['approved_by' => \Auth::user()->model_id]);

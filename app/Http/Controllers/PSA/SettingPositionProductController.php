@@ -157,6 +157,7 @@ class SettingPositionProductController extends Controller
         $products = $this->productService->getProduct()
             ->where('type', $parameter)
             ->whereNotIn('id', $selectedProduct)
+            ->active()
             ->pluck('name', 'id')
             ->toArray();
         return view('psa.setting-position-products.form-detail', [
@@ -198,6 +199,7 @@ class SettingPositionProductController extends Controller
         $products = $this->productService->getProduct()
             ->where('type', $parameter)
             ->whereNotIn('id', $selectedProduct)
+            ->active([$detail->product_id])
             ->pluck('name', 'id')
             ->toArray();
         return view('psa.setting-position-products.form-detail', [

@@ -123,8 +123,7 @@ class DashboardController extends Controller
                 return $query->whereIn('id', $positionProducts);
             })
             ->where('type', 'p')
-            ->pluck('name', 'id')
-            ->toArray();
+            ->get();
 
         $arrProductPerformance = [];
         $arrMonthlySales       = [];
@@ -199,6 +198,11 @@ class DashboardController extends Controller
             ->orderBy('realization_date', 'desc')
             ->get();
 
+        $products = $products
+            ->filter(fn ($product) => $product->isActive() || ($arrProductPerformance[$product->id] ?? 0) > 0)
+            ->pluck('name', 'id')
+            ->toArray();
+
         $latestActivities  = $detailActivities->take(5);
         $closingActivities = $detailActivities->where('closing_amount', '>', 0)->take(5);
 
@@ -233,6 +237,10 @@ class DashboardController extends Controller
             }
             $arrBoosterPerformance[$booster->product_id] += $booster->value;
         }
+
+        $boosters = $boosters
+            ->filter(fn ($booster) => $booster->isActive() || ($arrBoosterPerformance[$booster->id] ?? 0) > 0)
+            ->values();
 
         $data = [
             'totalClosingAmount'    => $totalClosingAmount,
@@ -421,8 +429,7 @@ class DashboardController extends Controller
                 return $query->whereIn('id', $products);
             })
             ->where('type', 'p')
-            ->pluck('name', 'id')
-            ->toArray();
+            ->get();
 
         $arrProductPerformance = [];
 
@@ -465,6 +472,14 @@ class DashboardController extends Controller
 
             });
         }
+
+        $targetAccounts = $filterAgent ? $targetAgentAccounts : $targetUnitAccounts;
+        $products       = $products
+            ->filter(fn ($product) => $product->isActive()
+                || ($arrProductPerformance[$product->id] ?? 0) > 0
+                || $targetAccounts->where('product_id', $product->id)->sum('total') > 0)
+            ->pluck('name', 'id')
+            ->toArray();
 
         $arrProductPercentage = [];
         foreach ($products as $key => $value) {

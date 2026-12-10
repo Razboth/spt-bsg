@@ -23,7 +23,7 @@ class ProductController extends Controller
     {
         try {
             if(\Auth::check()){
-                $products = $this->productService->getProduct()->orderBy('order')->get();
+                $products = $this->productService->getProduct()->active()->orderBy('order')->get();
                 return response()->json([
                     'message' => 'Success',
                     'data' => $products

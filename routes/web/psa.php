@@ -62,6 +62,7 @@ Route::middleware(['menu.access', 'employee.data'])->name('psa.')->group(functio
     Route::delete('/psa/activities/destroy-detail/{id}', [ActivityController::class, 'destroyDetail'])->name('activities.destroy-detail');
     Route::get('/psa/activities/show-detail/{id}', [ActivityController::class, 'showDetail'])->name('activities.show-detail');
     Route::get('/psa/activities/products/{id}', [ActivityController::class, 'products'])->name('activities.products');
+    Route::get('/psa/activities/approvers/{id}', [ActivityController::class, 'approvers'])->name('activities.approvers');
     Route::get('/psa/activities/sub-products/{id}', [ActivityController::class, 'subProducts'])->name('activities.sub-products');
     Route::get('/psa/activities/products-by-setting/{id}', [ActivityController::class, 'productBySetting'])->name('activities.products-by-setting');
     Route::get('/psa/activities/sales-by-setting/{id}', [ActivityController::class, 'salesBySetting'])->name('activities.sales-by-setting');

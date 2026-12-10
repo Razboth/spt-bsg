@@ -41,7 +41,7 @@ class ProductMonthlySettingController extends Controller
     {
         $settings = ProductMonthlySetting::get();
         if ($request->ajax()) {
-            $query = Product::where('type','p');
+            $query = Product::where('type','p')->active();
 
             for ($i = 1; $i <= 12; $i++){
                 $data[] = [

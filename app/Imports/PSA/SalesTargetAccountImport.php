@@ -25,6 +25,7 @@ class SalesTargetAccountImport implements ToModel, WithEvents
 
         $this->products = Product::select([\DB::raw('lower(name) as name'), 'id'])
             ->where('type', 'p')
+            ->active()
             ->pluck('id', 'name')
             ->toArray();
         $this->agents = Agent::select([\DB::raw('REPLACE(lower(employee_number), \'.\', \'\') as employee_number'), 'id'])->pluck('id', 'employee_number')->toArray();

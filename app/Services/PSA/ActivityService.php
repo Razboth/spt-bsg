@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PSA\ActivityRequest;
 use App\Models\PSA\Activity;
 use App\Models\PSA\ActivityDetail;
+use App\Models\PSA\Agent;
 use App\Models\PSA\SettingPositionProduct;
 use App\Models\PSA\Type;
 use App\Repositories\PSA\ActivityRepository;
@@ -60,14 +61,18 @@ class ActivityService extends Controller
                 $query->where('agent_id', \Auth::user()->model_id);
             }
             if (Auth::user()->role->name == 'Manager') {
-                $query->whereHas('agent', function (Builder $query) {
-                    $query->where('leader_id', \Auth::user()->model_id);
+                $query->where(function (Builder $query) {
+                    $query->whereHas('agent', function (Builder $query) {
+                        $query->where('leader_id', \Auth::user()->model_id);
+                    })->orWhere(fn (Builder $query) => $query->whereApprover(\Auth::user()->model_id));
                 });
             }
 
             if (Auth::user()->role->name == 'Pemimpin Cabang') {
-                $query->whereHas('agent', function (Builder $query) {
-                    $query->where('unit_id', \Auth::user()->employee()?->unit_id);
+                $query->where(function (Builder $query) {
+                    $query->whereHas('agent', function (Builder $query) {
+                        $query->where('unit_id', \Auth::user()->employee()?->unit_id);
+                    })->orWhere(fn (Builder $query) => $query->whereApprover(\Auth::user()->model_id));
                 });
             }
 
@@ -140,7 +145,7 @@ class ActivityService extends Controller
             'customer_id' => $request->customer_id,
             'product_id' => $request->product_id,
             'sub_product_id' => $request->sub_product_id,
-        ];
+        ] + $this->resolveApprovers($request);
 
         if ($id != '') {
             $activity = $this->activityRepository->update($fields, $id);
@@ -167,7 +172,7 @@ class ActivityService extends Controller
             'agent_id' => $request->agent_id,
             'customer_id' => $request->customer_id,
             'product_id' => $request->product_id,
-        ];
+        ] + $this->resolveApprovers($request);
 
         if ($id != '') {
             $activity = $this->activityRepository->update($fields, $id);
@@ -176,6 +181,22 @@ class ActivityService extends Controller
         }
 
         return $activity;
+    }
+
+    /**
+     * Approvers are stored only for branch leaders, and only when they are division leaders.
+     * Everyone else stays null and keeps the normal approval flow.
+     */
+    private function resolveApprovers(ActivityRequest $request): array
+    {
+        $options = Agent::find($request->agent_id)?->approverOptions() ?? [];
+
+        $fields = [];
+        foreach (Activity::APPROVER_COLUMNS as $column) {
+            $fields[$column] = isset($options[$request->$column]) ? $request->$column : null;
+        }
+
+        return $fields;
     }
 
     public function delete(string $id): void
@@ -196,7 +217,16 @@ class ActivityService extends Controller
             $query = $this->getActivities()
                 ->where(function (Builder $query) {
                     $query->where('approved_status', '!=', 't')
-                        ->orWhere('approved_2_status', '!=', 't');
+                        ->orWhere('approved_2_status', '!=', 't')
+                        // Atasan 3 still has to approve the Closing step after levels 1 and 2 are done.
+                        ->orWhere(function (Builder $query) {
+                            $query->whereNotNull('approver_3_id')
+                                ->whereHas('details', function (Builder $query) {
+                                    $query->where('realization_date', '!=', '0000-00-00')
+                                        ->where(fn (Builder $query) => $query->whereNull('approved_3_status')->orWhere('approved_3_status', '!=', 't'))
+                                        ->whereHas('typeActivity', fn (Builder $query) => $query->where('name', 'Closing'));
+                                });
+                        });
                 })
                 ->whereHas('details', function (Builder $query) {
                     $query->where('realization_date', '!=', '0000-00-00');
@@ -211,17 +241,7 @@ class ActivityService extends Controller
                 $query->whereMonth('created_at', $filterMonth);
             }
 
-            if (\Auth::user()->role->name == 'Manager') {
-                $query->whereHas('agent', function (Builder $query) {
-                    $query->where('leader_id', \Auth::user()->model_id);
-                });
-            }
-
-            if (\Auth::user()->role->name == 'Pemimpin Cabang') {
-                $query->whereHas('agent', function (Builder $query) {
-                    $query->where('unit_id', \Auth::user()->employee()?->unit_id);
-                });
-            }
+            $query->approvableBy(\Auth::user());
 
             if ($filterYear != '' && $filterYear != 'All') {
                 $query->whereYear('created_at', $filterYear);

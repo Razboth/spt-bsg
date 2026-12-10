@@ -56,6 +56,19 @@
                                        :datas="$customers" :value="$activity->customer_id ?? ''" required/>
                     </div>
                 </div>
+                @php
+                    $approverAgentId = old('agent_id', $activity->agent_id ?? (Auth::user()->role_id == 9 ? Auth::user()->model_id : null));
+                    $approverAgent = \App\Models\PSA\Agent::find($approverAgentId);
+                    $approvers = $approverAgent?->approverOptions() ?? [];
+                @endphp
+                <div class="row {{ $approverAgent?->choosesApprovers() ? '' : 'd-none' }}" id="approver-field">
+                    @foreach(\App\Models\PSA\Activity::APPROVER_COLUMNS as $level => $column)
+                        <div class="col-md-4">
+                            <x-form.select :label="'Atasan '.$level" :name="$column" :option="'- Pilih Atasan '.$level.' -'"
+                                           :datas="$approvers" :value="$activity->{$column} ?? ''" required class="w-100"/>
+                        </div>
+                    @endforeach
+                </div>
                 @if(!empty($activity))
                     <div class="d-flex justify-content-between mb-5">
                         <div>
@@ -155,6 +168,29 @@
                     $('#divPlan').removeClass('d-none').addClass('d-block');
                     $('#divActivity').removeClass('d-block').addClass('d-none');
                 }
+            });
+
+            $('#agent_id').on('change', function() {
+                const agentId = $(this).val();
+                const selects = $('#approver_id, #approver_2_id, #approver_3_id');
+                selects.each(function () {
+                    const select = $(this);
+                    const placeholder = select.find('option:first-child').text();
+                    select.empty().append(new Option(placeholder, '')).trigger('change');
+                });
+                $('#approver-field').addClass('d-none');
+
+                if (!agentId) return;
+
+                $.get('/psa/activities/approvers/' + agentId, function (data) {
+                    selects.each(function () {
+                        const select = $(this);
+                        $.each(data.options, function (key, approver) {
+                            select.append(new Option(approver.name, approver.id));
+                        });
+                    });
+                    $('#approver-field').toggleClass('d-none', !data.show);
+                });
             });
 
             $('#product_id').on('change', function() {

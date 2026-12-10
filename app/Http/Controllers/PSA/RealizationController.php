@@ -74,7 +74,7 @@ class RealizationController extends Controller
             'types' => $this->appMasterDataService->getMasterForArray('PMTR'),
             'agents' => $this->agentService->getAgentForArray(),
             'customers' => $this->customerService->getCustomerForArray(),
-            'products' => $this->productService->getProductForArray(),
+            'products' => $this->productService->getProductForArray(activeOnly: true, includeIds: [$plan->product_id, $realization?->product_id]),
         ]);
     }
 

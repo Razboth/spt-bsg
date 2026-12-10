@@ -61,7 +61,7 @@ class AgentBoosterController extends Controller
      */
     public function create()
     {
-        $products = $this->productService->getProductForArray(type: 'b');
+        $products = $this->productService->getProductForArray(type: 'b', activeOnly: true);
         $agents = $this->agentService->getAgentForArray();
         $customers = $this->customerService->getCustomerForArray();
         return view('psa.agent-boosters.form', [
@@ -92,9 +92,9 @@ class AgentBoosterController extends Controller
      */
     public function edit(string $id)
     {
-        $products = $this->productService->getProductForArray(type: 'b');
         $agents = $this->agentService->getAgentForArray();
         $agentBooster = $this->agentBoosterService->getAgentBoosterById($id);
+        $products = $this->productService->getProductForArray(type: 'b', activeOnly: true, includeIds: [$agentBooster->product_id]);
         $customers = $this->customerService->getCustomerForArray();
         return view('psa.agent-boosters.form', [
             'products' => $products,

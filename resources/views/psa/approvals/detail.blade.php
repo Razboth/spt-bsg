@@ -9,6 +9,11 @@
                     <x-form.input label="Nomor" :value="$activity->number ?? ''" readonly class="bg-gray-100"/>
                     <x-form.input label="Pegawai" :value="$activity->agent->name ?? ''" readonly class="bg-gray-100"/>
                     <x-form.input label="Produk" :value="$activity->product->name ?? ''" readonly class="bg-gray-100"/>
+                    @foreach([$activity->approver, $activity->approver2, $activity->approver3] as $level => $approver)
+                        @if($approver)
+                            <x-form.input :label="'Atasan '.($level + 1)" :value="$approver->name" readonly class="bg-gray-100"/>
+                        @endif
+                    @endforeach
                 </div>
                 <div class="col-md-6">
                     <x-form.input label="Tanggal" :value="setDate($activity->date) ?? ''" readonly class="bg-gray-100"/>

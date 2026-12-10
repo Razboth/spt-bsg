@@ -258,6 +258,10 @@ class PerformanceController extends Controller
             $product->percentage  = $product->target > 0 && $product->realization > 0 ? ($product->realization / $product->target) * 100 : 0;
         }
 
+        $products = $products
+            ->filter(fn ($product) => $product->isActive() || $product->target > 0 || $product->realization > 0)
+            ->values();
+
         $agents = $this->agentService->getAgent(isSalesOnly: true)
             ->when(\Auth::user()->role->name == 'Manager', function ($query) {
 //                $query->where('leader_id', \Auth::user()->model_id);

@@ -51,12 +51,42 @@ class Agent extends Model
     /** Rank code (master PMPT) for managers and assistant managers. */
     const MANAGER_RANK_CODE = 'PMPT001';
 
+    /** Rank code (master PMPT) for branch leaders; their activities name an approver. */
+    const BRANCH_LEADER_RANK_CODE = 'PMPT004';
+
+    /** Rank code (master PMPT) for division leaders, the people who can be picked as approver. */
+    const DIVISION_LEADER_RANK_CODE = 'PMPT005';
+
     const ACTIVITY_TYPES = [
         'a' => 'Semua',
         'f' => 'Funding',
         'l' => 'Lending',
         's' => 'Syariah',
     ];
+
+    /**
+     * Branch leaders name their approvers on each activity.
+     */
+    public function choosesApprovers(): bool
+    {
+        return $this->rank?->code === self::BRANCH_LEADER_RANK_CODE;
+    }
+
+    /**
+     * Division leaders who can approve this agent's activities, as [id => name].
+     * Empty unless the agent is a branch leader.
+     */
+    public function approverOptions(): array
+    {
+        if (!$this->choosesApprovers()) {
+            return [];
+        }
+
+        return self::whereHas('rank', fn ($query) => $query->where('code', self::DIVISION_LEADER_RANK_CODE))
+            ->orderBy('name')
+            ->pluck('name', 'id')
+            ->all();
+    }
 
     public function tapActivity(\Spatie\Activitylog\Models\Activity $activity, string $eventName)
     {

@@ -53,19 +53,29 @@ class SalesTargetController extends Controller
     {
         $periods = $this->targetPeriodService->getTargetPeriodForArray();
         $units = $this->appMasterDataService->getMasterForArray('PMUK');
-        $products = $this->type == '1' ? $this->productService->getProduct()
-            ->orderBy('type', 'desc')
-            ->orderBy('name')
-            ->pluck('name', 'id')->toArray() : $this->typeService->getTypes()
-            ->pluck('name', 'id')
-            ->toArray();
         if(Auth::user()->role->name != 'Manager' && Auth::user()->role->name != 'Pemimpin Cabang') {
             $filterUnit = $request->input('filterUnit') ?? array_key_first($units);
         }else{
             $filterUnit = Auth::user()->employee()?->unit_id;
         }
         $filterPeriod = $request->input('filterPeriod') ?? array_key_first($periods);
-        $filterProduct = $request->input('filterProduct') ?? array_key_first($products);
+        $inputtedProducts = $this->targetUnitService->getTargetUnits()
+            ->where('unit_id', $filterUnit)
+            ->where('period_id', $filterPeriod)
+            ->where('type', $this->type)
+            ->pluck('product_id')
+            ->toArray();
+        $products = $this->type == '1' ? $this->productService->getProduct()
+            ->active($inputtedProducts)
+            ->orderBy('type', 'desc')
+            ->orderBy('name')
+            ->pluck('name', 'id')->toArray() : $this->typeService->getTypes()
+            ->pluck('name', 'id')
+            ->toArray();
+        $filterProduct = $request->input('filterProduct');
+        if (! array_key_exists($filterProduct, $products)) {
+            $filterProduct = array_key_first($products);
+        }
         $period = $this->targetPeriodService->getTargetPeriodById($filterPeriod);
         $targetUnit = $this->targetUnitService->getTargetUnits()
             ->where('unit_id', $filterUnit)

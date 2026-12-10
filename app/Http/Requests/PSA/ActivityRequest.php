@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests\PSA;
 
+use App\Models\PSA\Activity;
+use App\Models\PSA\Agent;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * @property string $id
@@ -44,7 +47,11 @@ class ActivityRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $approvers = Agent::find($this->agent_id)?->approverOptions() ?? [];
+
+        $approverRules = $approvers ? ['required', Rule::in(array_keys($approvers))] : ['nullable'];
+
+        return array_fill_keys(Activity::APPROVER_COLUMNS, $approverRules) + [
             'number' => 'required',
             'date' => 'required',
             'agent_id' => 'required',
@@ -61,6 +68,12 @@ class ActivityRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'approver_id.required' => 'Field Atasan 1 tidak boleh kosong',
+            'approver_2_id.required' => 'Field Atasan 2 tidak boleh kosong',
+            'approver_3_id.required' => 'Field Atasan 3 tidak boleh kosong',
+            'approver_id.in' => 'Atasan 1 harus berpangkat Pemimpin Divisi',
+            'approver_2_id.in' => 'Atasan 2 harus berpangkat Pemimpin Divisi',
+            'approver_3_id.in' => 'Atasan 3 harus berpangkat Pemimpin Divisi',
             'type.required' => 'Field Tipe tidak boleh kosong',
             'number.required' => 'Field Nomor tidak boleh kosong',
             'date.required' => 'Field Tanggal tidak boleh kosong',

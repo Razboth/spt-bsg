@@ -68,7 +68,7 @@ class ActivityController extends Controller
     {
         $units = $this->appMasterDataService->getMasterForArray('PMUK');
         $sales = $this->agentService->getAgentForArray(true);
-        $products = $this->productService->getProductForArray(type: 'p');
+        $products = $this->productService->getProductForArray(type: 'p', activeOnly: true);
         $settingProducts = $this->settingPositionProductService->getSettingPositionProducts()
             ->where('type', 'p')
             ->pluck('name', 'id')
@@ -105,6 +105,7 @@ class ActivityController extends Controller
             $products = $this->productService->getProduct()
                 ->whereIn('id', $positionProducts)
                 ->where('type', 'p')
+                ->active()
                 ->pluck('name', 'id')
                 ->toArray();
 
@@ -328,12 +329,23 @@ class ActivityController extends Controller
         return $this->productService->getProduct()
             ->whereIn('id', $positionProducts)
             ->where('type', 'p')
+            ->active()
             ->get();
+    }
+
+    public function approvers($id)
+    {
+        $agent = $this->agentService->getAgentById($id);
+
+        return [
+            'show' => $agent->choosesApprovers(),
+            'options' => collect($agent->approverOptions())->map(fn ($name, $id) => ['id' => $id, 'name' => $name])->values(),
+        ];
     }
 
     public function subProducts($id)
     {
-        return $this->productService->getProduct()->where('parent_id', $id)->get();
+        return $this->productService->getProduct()->where('parent_id', $id)->active()->get();
     }
 
     public function productBySetting($id)
@@ -342,6 +354,7 @@ class ActivityController extends Controller
         return $this->productService->getProduct()
             ->whereIn('id', $productIds)
             ->where('type', 'p')
+            ->active()
             ->get();
     }
 

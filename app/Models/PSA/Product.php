@@ -4,6 +4,7 @@ namespace App\Models\PSA;
 
 use App\Traits\Blameable;
 use App\Traits\UUIDAsPrimaryKey;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -49,6 +50,24 @@ class Product extends Model
     ];
 
     const FILE_PATH = 'uploads/products/';
+
+    /**
+     * Products offered as a choice. Ids in $includeIds stay listed even when inactive,
+     * so data that was already entered with them can still be opened.
+     */
+    public function scopeActive(Builder $query, array $includeIds = []): Builder
+    {
+        return $query->where(function (Builder $query) use ($includeIds) {
+            $query->whereNull('status')
+                ->orWhere('status', '!=', 'f')
+                ->orWhereIn('id', array_filter($includeIds));
+        });
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status !== 'f';
+    }
 
     public function parent()
     {
