@@ -136,7 +136,7 @@ class AgentBoosterController extends Controller
         return view('components.form.import-form', [
             'menu_path' => $this->menu_path(),
             'title' => 'Data Import Booster',
-            'url' => asset('storage/templates/format-upload-booster.xlsx'),
+            'url' => asset('templates/format-upload-booster.xlsx'),
         ]);
     }
 

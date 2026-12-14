@@ -126,7 +126,7 @@ class CustomerController extends Controller
         return view('components.form.import-form', [
             'menu_path' => $this->menu_path(),
             'title' => 'Data Import Customer',
-            'url' => asset('storage/templates/format-upload-customer-new.xlsx'),
+            'url' => asset('templates/format-upload-customer-new.xlsx'),
         ]);
     }
 

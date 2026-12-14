@@ -138,7 +138,7 @@ class AgentController extends Controller
         return view('components.form.import-form', [
             'menu_path' => $this->menu_path(),
             'title' => 'Data Import Pegawai',
-            'url' => asset('storage/templates/format-upload-agent.xlsx'),
+            'url' => asset('templates/format-upload-agent.xlsx'),
         ]);
     }
 

@@ -175,7 +175,7 @@ class SalesRatioController extends Controller
         return view('components.form.import-form', [
             'menu_path' => $this->menu_path(),
             'title' => 'Data Import Saldo Core',
-            'url' => asset('storage/templates/format-upload-core.xlsx'),
+            'url' => asset('templates/format-upload-core.xlsx'),
         ]);
     }
 
