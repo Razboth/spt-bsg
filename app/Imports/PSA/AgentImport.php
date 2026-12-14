@@ -23,6 +23,7 @@ class AgentImport implements ToModel, WithEvents
     private array $leaders;
     private array $units;
     private array $statuses;
+    private array $ranks;
 
     public function __construct()
     {
@@ -36,6 +37,7 @@ class AgentImport implements ToModel, WithEvents
         $this->leaders = $this->agentService->getAgent()->pluck('id', DB::raw('lower(name)'))->toArray();
         $this->units = $this->appMasterDataService->getMasterForArray('PMUK', isForImport: true);
         $this->statuses = $this->appMasterDataService->getMasterForArray('PMSP', isForImport: true);
+        $this->ranks = $this->appMasterDataService->getMasterForArray('PMPT', isForImport: true);
     }
 
     public function registerEvents(): array
@@ -85,6 +87,7 @@ class AgentImport implements ToModel, WithEvents
         $startDate = trim($row[14]);
         $endDate = trim($row[15]);
         $status = trim($row[16]);
+        $rank = trim($row[17] ?? '');
 
         $errors = "";
         try {
@@ -95,6 +98,7 @@ class AgentImport implements ToModel, WithEvents
             if (empty($employeeType)) $errors .= "\n\t-Kolom tipe pegawai tidak boleh kosong";
             if (empty($startDate)) $errors .= "\n\t-Kolom tanggal mulai tidak boleh kosong";
             if (empty($status)) $errors .= "\n\t-Kolom status tidak boleh kosong";
+            if (empty($rank)) $errors .= "\n\t-Kolom pangkat tidak boleh kosong";
 
             $startDate = convertExcelDate($startDate);
             $endDate = convertExcelDate($endDate);
@@ -104,6 +108,7 @@ class AgentImport implements ToModel, WithEvents
             if (!array_key_exists(trim(strtolower($position)), $this->positions)) $errors .= "\n\t-Kolom posisi tidak terdaftar " . $position;
             if (!array_key_exists(trim(strtolower($employeeType)), $this->employeeTypes)) $errors .= "\n\t-Kolom tipe pegawai tidak terdaftar " . $employeeType;
             if (!array_key_exists(trim(strtolower($status)), $this->statuses)) $errors .= "\n\t-Kolom status tidak terdaftar " . $status;
+            if (!empty($rank) && !array_key_exists(strtolower($rank), $this->ranks)) $errors .= "\n\t-Kolom pangkat tidak terdaftar " . $rank;
 
             if (!empty($unit) && !array_key_exists(trim(strtolower($unit)), $this->units)) $errors .= "\n\t-Kolom unit tidak terdaftar " . $unit;
             if (!empty($leader) && !array_key_exists(trim(strtolower($leader)), $this->leaders)) $errors .= "\n\t-Kolom leader tidak terdaftar " . $leader;
@@ -142,6 +147,7 @@ class AgentImport implements ToModel, WithEvents
                     'join_date' => setDate($startDate),
                     'leave_date' => setDate($endDate),
                     'status_id' => $this->statuses[trim(strtolower($status))],
+                    'rank_id' => $this->ranks[strtolower($rank)],
                     'activity_type' => 'a',
                 ];
 

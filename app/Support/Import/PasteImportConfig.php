@@ -51,6 +51,7 @@ class PasteImportConfig
                     self::col('TANGGAL MASUK', 'date'),
                     self::col('TANGGAL KELUAR', 'date'),
                     self::col('STATUS PEGAWAI'),
+                    self::col('PANGKAT'),
                 ],
             ],
 

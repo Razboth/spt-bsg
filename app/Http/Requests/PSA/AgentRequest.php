@@ -56,7 +56,7 @@ class AgentRequest extends FormRequest
             'rank_id' => 'required',
             'position_id' => 'required',
             'join_date' => 'required',
-            'photo' => 'mimes:jpeg,jpg,png|max:2048'
+            'photo' => 'nullable|mimes:jpeg,jpg,png|max:2048'
         ];
     }
 

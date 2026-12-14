@@ -120,6 +120,9 @@ $(document).on("click", "#btnSubmitForm", function (e) {
         });
     if (!hasFile && form.attr("enctype") === "multipart/form-data") {
         form.attr("enctype", "application/x-www-form-urlencoded");
+        // Tanpa ini input file kosong ikut terkirim sebagai teks "" dan
+        // gagal di validasi file server ("Format file tidak sesuai").
+        form.find('input[type="file"]').prop("disabled", true);
     }
 
     btnSubmit.setAttribute("data-kt-indicator", "on");
