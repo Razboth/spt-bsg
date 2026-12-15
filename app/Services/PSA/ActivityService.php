@@ -249,7 +249,7 @@ class ActivityService extends Controller
 
             if ($filterSetting != '') {
                 $settingProduct = SettingPositionProduct::find($filterSetting);
-                $arrPositions = explode(",", $settingProduct->positions);
+                $arrPositions = explode(",", $settingProduct?->positions ?? '');
                 $query->whereHas('agent', function (Builder $query) use ($arrPositions) {
                     $query->whereIn('position_id', $arrPositions);
                 });
@@ -280,13 +280,13 @@ class ActivityService extends Controller
                 }],
                 ['name' => 'date', 'type' => 'date'],
                 ['name' => 'agent_id', 'type' => 'custom', 'isAdd' => true, 'value' => function ($row) {
-                    return $row->agent->name;
+                    return $row->agent?->name ?? '-';
                 }],
                 ['name' => 'product_id', 'type' => 'custom', 'isAdd' => true, 'value' => function ($row) {
-                    return $row->product->name;
+                    return $row->product?->name ?? '-';
                 }],
                 ['name' => 'customer_id', 'type' => 'custom', 'isAdd' => true, 'value' => function ($row) {
-                    return $row->customer->name;
+                    return $row->customer?->name ?? '-';
                 }],
                 ['name' => 'approved_status', 'type' => 'approved_status'],
                 ['name' => 'approved_2_status', 'type' => 'approved_status'],

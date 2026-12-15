@@ -77,14 +77,16 @@
                                     @php
                                         $planDate = date('Y-m-d', strtotime($detail->plan_date));
                                         $realizationDate = date('Y-m-d', strtotime($detail->end_date));
+                                        // Customer / tipe aktivitas bisa kosong (data terhapus atau nama tipe tidak dikenal).
+                                        $eventClass = $arrClass[$detail->typeActivity?->name] ?? 'bg-secondary border-secondary';
                                     @endphp
                                     @if($realizationDate != '' && $realizationDate != '0000-00-00')
                                     {
-                                        title: '{{ $activity->customer->name }}',
+                                        title: '{{ $activity->customer?->name ?? $activity->number }}',
                                         start: '{{ $planDate }}',
                                         description: '{{ $activity->plan_note }}',
                                         end: '{{ $planDate }}',
-                                        className: '{{ $arrClass[$detail->typeActivity->name] }}',
+                                        className: '{{ $eventClass }}',
                                     },
                                     @else
                                     {
@@ -92,7 +94,7 @@
                                         start: '{{ $realizationDate }}',
                                         description: '{{ $activity->realization_note }}',
                                         end: '{{ $realizationDate }}',
-                                        className: '{{ $arrClass[$detail->typeActivity->name] }}',
+                                        className: '{{ $eventClass }}',
                                     },
                                     @endif
                                 @endforeach

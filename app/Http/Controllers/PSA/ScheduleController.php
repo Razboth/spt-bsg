@@ -30,7 +30,7 @@ class ScheduleController extends Controller
             ->when(\Auth::user()->role_id == 9, function ($query){
                 $query->where('agent_id', \Auth::user()->model_id);
             })
-            ->with(['details'])->get();
+            ->with(['customer', 'details.typeActivity'])->get();
         return view(Str::replace('/', '.', $this->menu_path()) . '.index', [
             'activities' => $activities
         ]);
