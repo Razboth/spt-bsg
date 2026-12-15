@@ -11,6 +11,7 @@ use App\Http\Controllers\Setting\AppNumberFormatController;
 use App\Http\Controllers\Setting\AppParameterController;
 use App\Http\Controllers\Setting\AppSubModulController;
 use App\Http\Controllers\Setting\ChecklistMenuController;
+use App\Http\Controllers\Setting\ErrorLogController;
 use App\Http\Controllers\Setting\LogActivityController;
 use App\Http\Controllers\Setting\MenuChecklistController;
 use App\Http\Controllers\Setting\UserAccessController;
@@ -78,5 +79,9 @@ Route::middleware('menu.access')->name('settings.')->group(function () {
     Route::get('/settings/log-activities', [LogActivityController::class, 'index'])->name('log-activities.index');
     Route::match(['GET', 'POST'], '/settings/log-activities/data', [LogActivityController::class, 'data'])->name('log-activities.data');
     Route::get('/settings/log-activities/{activity}/detail', [LogActivityController::class, 'detail'])->name('log-activities.detail');
+
+    Route::get('/settings/error-logs', [ErrorLogController::class, 'index'])->name('error-logs.index');
+    Route::get('/settings/error-logs/data', [ErrorLogController::class, 'data'])->name('error-logs.data');
+    Route::get('/settings/error-logs/{file}/{offset}/detail', [ErrorLogController::class, 'detail'])->whereNumber('offset')->name('error-logs.detail');
     /** FRAMEWORK END */
 });
