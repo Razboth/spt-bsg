@@ -119,7 +119,8 @@ class ActivityController extends Controller
         $agents = $this->agentOptions($this->agentService->getAgent()
             ->when(\Auth::user()->role->name == 'Manager', function (Builder $query) {
 //                $query->where('leader_id', \Auth::user()->model_id)->orWhere('id', \Auth::user()->model_id);
-                $query->where('unit_id', \Auth::user()->model_id)->orWhere('id', \Auth::user()->employee()?->unit_id);
+                $query->where('unit_id', \Auth::user()->employee()?->unit_id)
+                    ->orWhere('id', \Auth::user()->model_id);
             }));
         return view(Str::replace('/', '.', $this->menu_path()) . '.form', [
             'lastNumber' => $this->activityService->getLastNumber(),

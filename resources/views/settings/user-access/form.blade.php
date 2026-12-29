@@ -55,13 +55,13 @@
                                                     @php
                                                         $permissionMenu = $key." ".$modul->target."/".$menu->target;
                                                     @endphp
-                                                    @if(in_array($permissionMenu, $permissions))
+                                                    @if(isset($permissionIds[$permissionMenu]))
                                                         <div class="form-check form-check-custom form-check-solid col-md-1">
                                                             <input class="form-check-input text-center align-middle" type="checkbox"
                                                                    {{ in_array($permissionMenu, $rolePermissions) ? 'checked' : '' }}
                                                                    value="{{ $key }}"
-                                                                   name="access[{{ $modul->target }}][{{ $menu->target }}][{{ $key }}]"
-                                                                   id="access[{{ $key }}]" />
+                                                                   data-perm-id="{{ $permissionIds[$permissionMenu] }}"
+                                                                   name="access[{{ $modul->target }}][{{ $menu->target }}][{{ $key }}]" />
                                                         </div>
                                                     @endif
                                                 </td>
@@ -79,4 +79,32 @@
         </div>
     </form>
 </div>
+@endsection
+@section('scripts')
+<script>
+    // Satu role bisa punya ratusan checkbox. Mengirim tiap checkbox sebagai
+    // access[modul][menu][aksi]=aksi membuat body POST ~45 byte per centang dan
+    // melewati batas WAF. Sebelum submit, ringkas jadi satu field berisi ID
+    // permission (mis. "12-45-130"), lalu matikan checkbox agar tidak ikut terkirim.
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('#btnSubmitForm');
+        var form = document.getElementById('form-edit');
+        if (!btn || !form || !form.contains(btn)) return;
+
+        var ids = [];
+        form.querySelectorAll('input[type="checkbox"][data-perm-id]').forEach(function (cb) {
+            if (cb.checked) ids.push(cb.getAttribute('data-perm-id'));
+            cb.disabled = true;
+        });
+
+        var hidden = form.querySelector('input[name="perm_ids"]');
+        if (!hidden) {
+            hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'perm_ids';
+            form.appendChild(hidden);
+        }
+        hidden.value = ids.join('-');
+    }, true);
+</script>
 @endsection

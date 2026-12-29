@@ -75,7 +75,7 @@ class UserAccessController extends Controller
     public function edit(int $id)
     {
         $data['moduls'] = AppModul::with(['subModul'])->orderBy('order')->get();
-        $data['permissions'] = Permission::where('type', 'menu')->pluck('name')->toArray();
+        $data['permissionIds'] = Permission::where('type', 'menu')->pluck('id', 'name')->toArray();
         $data['role'] = Role::find($id);
         $data['rolePermissions'] = $data['role']->permissions->pluck('name')->toArray();
 
@@ -130,12 +130,19 @@ class UserAccessController extends Controller
             $oldPermissions = $role->permissions->where('type', 'menu')->pluck('id');
             $role->permissions()->detach($oldPermissions);
 
-            $newPermissions = [];
-            foreach ($request->input('access') as $targetModul => $menus) {
-                foreach ($menus as $targetMenu => $permissions) {
-                    foreach ($permissions as $permission => $value) {
-                        $perm = Permission::where("name","$permission $targetModul/$targetMenu")->first();
-                        $newPermissions[] = $perm->id;
+            if ($request->has('perm_ids')) {
+                // Format ringkas dari form: ID permission dipisah '-', mis. "12-45-130".
+                $ids = array_filter(array_map('intval', explode('-', (string) $request->input('perm_ids'))));
+                $newPermissions = Permission::where('type', 'menu')->whereIn('id', $ids)->pluck('id')->all();
+            } else {
+                // Format lama access[modul][menu][aksi], tetap didukung.
+                $newPermissions = [];
+                foreach ((array) $request->input('access', []) as $targetModul => $menus) {
+                    foreach ($menus as $targetMenu => $permissions) {
+                        foreach ($permissions as $permission => $value) {
+                            $perm = Permission::where("name", "$permission $targetModul/$targetMenu")->firstOrFail();
+                            $newPermissions[] = $perm->id;
+                        }
                     }
                 }
             }
